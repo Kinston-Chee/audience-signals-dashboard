@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audience Engagement Signals Dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #071014;
+      --panel: rgba(255, 255, 255, 0.08);
+      --panel-strong: rgba(255, 255, 255, 0.13);
+      --text: #eef8f6;
+      --muted: #a8bbb6;
+      --line: rgba(255, 255, 255, 0.14);
+      --cyan: #40d6d2;
+      --lime: #a4e76f;
+      --amber: #f2bf5b;
+      --rose: #ff7895;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(64, 214, 210, 0.26), transparent 32rem),
+        radial-gradient(circle at 85% 8%, rgba(164, 231, 111, 0.18), transparent 28rem),
+        linear-gradient(145deg, #071014 0%, #101923 50%, #0b1411 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+      padding: 1rem clamp(1rem, 4vw, 3rem);
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 16, 20, 0.78);
+      backdrop-filter: blur(16px);
+    }
+
+    .brand {
+      font-weight: 780;
+      letter-spacing: 0;
+    }
+
+    .status {
+      display: flex;
+      gap: .7rem;
+      align-items: center;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .dot {
+      width: .65rem;
+      height: .65rem;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 18px var(--lime);
+    }
+
+    main {
+      width: min(1180px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2rem 0 3rem;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 430px);
+      gap: 1.5rem;
+      align-items: end;
+      min-height: 23rem;
+      padding: 3rem 0 1.4rem;
+    }
+
+    h1 {
+      margin: 0 0 1rem;
+      max-width: 800px;
+      font-size: clamp(2.4rem, 6vw, 5.8rem);
+      line-height: .94;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 720px;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.6vw, 1.22rem);
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .actions {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    button, a.button {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: .78rem 1rem;
+      background: var(--panel-strong);
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    button.primary, a.primary {
+      background: linear-gradient(135deg, var(--cyan), var(--lime));
+      color: #062018;
+      border: none;
+      font-weight: 760;
+    }
+
+    .summary-card, .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 20px 80px rgba(0, 0, 0, .28);
+      backdrop-filter: blur(18px);
+    }
+
+    .summary-card {
+      padding: 1.1rem;
+    }
+
+    .summary-card h2 {
+      margin: 0 0 .8rem;
+      font-size: 1rem;
+    }
+
+    .metric-list {
+      display: grid;
+      gap: .75rem;
+    }
+
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--muted);
+    }
+
+    .metric strong { color: var(--text); }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, .85fr);
+      gap: 1rem;
+    }
+
+    .video-panel {
+      position: relative;
+      min-height: 460px;
+      overflow: hidden;
+    }
+
+    video, canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .placeholder {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+        rgba(4, 10, 13, .74);
+      background-size: 36px 36px;
+    }
+
+    .overlay-label {
+      position: absolute;
+      left: 1rem;
+      top: 1rem;
+      padding: .5rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(0,0,0,.36);
+      color: var(--text);
+      font-size: .9rem;
+    }
+
+    .side {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .panel {
+      padding: 1rem;
+    }
+
+    .panel h2 {
+      margin: 0 0 1rem;
+      font-size: 1.05rem;
+    }
+
+    .signal {
+      margin: .9rem 0;
+    }
+
+    .signal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: .38rem;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .bar {
+      height: .72rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      width: 50%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--lime));
+      transition: width .25s ease;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(24, 1fr);
+      gap: .25rem;
+      min-height: 5.8rem;
+      align-items: end;
+    }
+
+    .tick {
+      min-height: .4rem;
+      border-radius: 4px 4px 0 0;
+      background: var(--cyan);
+      opacity: .82;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: .92rem;
+      line-height: 1.55;
+      margin: .2rem 0 0;
+    }
+
+    @media (max-width: 860px) {
+      header { align-items: flex-start; flex-direction: column; }
+      .hero, .dashboard { grid-template-columns: 1fr; }
+      .hero { min-height: auto; }
+      .video-panel { min-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Audience Signals Dashboard</div>
+    <div class="status"><span class="dot"></span><span id="statusText">Portfolio demo ready</span></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Computer vision signals, shown as a live dashboard.</h1>
+        <p class="lead">A browser-friendly preview of the OpenCV and MediaPipe tutorial project. Start the camera to see the interface shape recruiters care about: video feed, signal bars, timeline, and privacy-aware interpretation.</p>
+        <div class="actions">
+          <button class="primary" id="cameraButton">Start camera preview</button>
+          <a class="button" href="../notebooks/Audience_Signals_Dashboard.ipynb">Open notebook</a>
+        </div>
+      </div>
+      <aside class="summary-card">
+        <h2>Project proof points</h2>
+        <div class="metric-list">
+          <div class="metric"><span>Domain</span><strong>Computer vision</strong></div>
+          <div class="metric"><span>Stack</span><strong>OpenCV, MediaPipe</strong></div>
+          <div class="metric"><span>Focus</span><strong>Observable signals</strong></div>
+          <div class="metric"><span>Use case</span><strong>Teaching dashboard</strong></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="dashboard">
+      <div class="panel video-panel">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="canvas"></canvas>
+        <div class="placeholder" id="placeholder">
+          <div>
+            <strong>Camera preview is optional.</strong>
+            <p class="note">Without camera access, this demo still animates simulated signals to show the dashboard interaction model.</p>
+          </div>
+        </div>
+        <div class="overlay-label" id="overlayLabel">No face data stored. Signals stay in browser.</div>
+      </div>
+
+      <div class="side">
+        <div class="panel">
+          <h2>Signal monitor</h2>
+          <div class="signal">
+            <div class="signal-top"><span>Facing front</span><strong id="frontValue">64%</strong></div>
+            <div class="bar"><div class="fill" id="frontBar"></div></div>
+          </div>
+          <div class="signal">
+            <div class="signal-top"><span>Looking away</span><strong id="awayValue">21%</strong></div>
+            <div class="bar"><div class="fill" id="awayBar"></div></div>
+          </div>
+          <div class="signal">
+            <div class="signal-top"><span>Eye openness</span><strong id="eyeValue">78%</strong></div>
+            <div class="bar"><div class="fill" id="eyeBar"></div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Engagement timeline</h2>
+          <div class="timeline" id="timeline"></div>
+          <p class="note">This project avoids emotion claims. It visualizes only observable technical signals.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const button = document.getElementById('cameraButton');
+    const placeholder = document.getElementById('placeholder');
+    const statusText = document.getElementById('statusText');
+    const timeline = document.getElementById('timeline');
+    const bars = {
+      front: [document.getElementById('frontBar'), document.getElementById('frontValue')],
+      away: [document.getElementById('awayBar'), document.getElementById('awayValue')],
+      eye: [document.getElementById('eyeBar'), document.getElementById('eyeValue')]
+    };
+
+    let cameraOn = false;
+    let frame = 0;
+    const history = Array.from({ length: 24 }, () => 40 + Math.random() * 45);
+
+    function setSignal(name, value) {
+      const safe = Math.max(2, Math.min(100, value));
+      bars[name][0].style.width = safe + '%';
+      bars[name][1].textContent = Math.round(safe) + '%';
+    }
+
+    function drawTimeline() {
+      timeline.innerHTML = '';
+      history.forEach(value => {
+        const tick = document.createElement('div');
+        tick.className = 'tick';
+        tick.style.height = Math.max(8, value) + '%';
+        tick.style.background = value > 70 ? 'var(--lime)' : value > 42 ? 'var(--cyan)' : 'var(--amber)';
+        timeline.appendChild(tick);
+      });
+    }
+
+    function animate() {
+      frame += 1;
+      const w = canvas.width = canvas.clientWidth;
+      const h = canvas.height = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      if (cameraOn && video.readyState >= 2) {
+        ctx.drawImage(video, 0, 0, w, h);
+        placeholder.style.display = 'none';
+      }
+
+      const front = 58 + Math.sin(frame / 30) * 24 + Math.random() * 4;
+      const away = 100 - front + Math.sin(frame / 16) * 8;
+      const eye = 70 + Math.cos(frame / 22) * 18;
+      setSignal('front', front);
+      setSignal('away', away);
+      setSignal('eye', eye);
+
+      ctx.strokeStyle = 'rgba(64, 214, 210, .95)';
+      ctx.lineWidth = 3;
+      const cx = w * (.5 + Math.sin(frame / 55) * .05);
+      const cy = h * .43;
+      ctx.strokeRect(cx - 90, cy - 110, 180, 210);
+      ctx.fillStyle = 'rgba(164, 231, 111, .95)';
+      ctx.fillRect(cx - 42, cy - 36, 22, 6);
+      ctx.fillRect(cx + 20, cy - 36, 22, 6);
+      ctx.strokeStyle = 'rgba(242, 191, 91, .95)';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 12);
+      ctx.lineTo(cx + Math.sin(frame / 28) * 22, cy + 32);
+      ctx.stroke();
+
+      if (frame % 28 === 0) {
+        history.shift();
+        history.push((front + eye) / 2);
+        drawTimeline();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    button.addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        video.srcObject = stream;
+        cameraOn = true;
+        statusText.textContent = 'Camera preview running';
+        button.textContent = 'Camera preview running';
+        button.disabled = true;
+      } catch (error) {
+        statusText.textContent = 'Camera unavailable - simulated preview running';
+      }
+    });
+
+    drawTimeline();
+    animate();
+  </script>
+</body>
+</html>

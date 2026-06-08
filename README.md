@@ -2,6 +2,12 @@
 
 A beginner-friendly computer vision tutorial for building an audience engagement signals dashboard with OpenCV and MediaPipe.
 
+## Live Demo
+
+[Open the browser demo](https://kinston-chee.github.io/audience-signals-dashboard/)
+
+This live page gives recruiters and reviewers an immediate view of the dashboard interface without installing Python. The full OpenCV and MediaPipe implementation is documented in the notebooks.
+
 The project teaches juniors how to turn webcam frames into simple, observable visual signals such as face direction, gaze direction, and eye openness. It is designed as a club workshop resource, so the notebooks build up gradually from webcam basics to a final dashboard demo.
 
 ## What This Project Covers
@@ -26,6 +32,8 @@ The project teaches juniors how to turn webcam frames into simple, observable vi
 |       |-- 00_Orientation_and_Setup.ipynb
 |       |-- 01_OpenCV_Webcam_Basics.ipynb
 |       `-- ...
+|-- docs/
+|   `-- index.html
 |-- requirements.txt
 `-- README.md
 ```
